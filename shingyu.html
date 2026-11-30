@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元一成語互動練習｜小學五年級語文複習</title>
+  <style>
+    /* =========================================
+       全域變數與護眼暖色調教育風格設計
+       ========================================= */
+    :root {
+      --bg-page: #fdfbf7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f5efe6;
+      --bg-accent-soft: #fff3db;
+      --text-main: #2d2a26;
+      --text-muted: #6b635b;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-light: #fef3c7;
+      --secondary: #2563eb;
+      --secondary-light: #dbeafe;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --border: #e6dfd5;
+      --shadow-sm: 0 2px 6px rgba(45, 42, 38, 0.06);
+      --shadow-md: 0 6px 18px rgba(45, 42, 38, 0.09);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================
+       頂部導覽列與語音控制區
+       ========================================= */
+    header {
+      background: linear-gradient(135deg, #fff8eb 0%, #f9efe0 100%);
+      border-bottom: 2px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 8px 14px;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 #92400e;
+    }
+
+    .brand-title h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 語音語言切換器 */
+    .voice-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .voice-control span {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* =========================================
+       主容器與三大模式分頁按鈕
+       ========================================= */
+    main {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+      flex: 1;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn .tab-icon {
+      font-size: 1.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: #92400e;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       通用按鈕與篩選列
+       ========================================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 #92400e;
+      transition: all 0.15s;
+    }
+
+    .action-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #92400e;
+    }
+
+    .action-btn.secondary {
+      background: var(--secondary);
+      box-shadow: 0 3px 0 #1e40af;
+    }
+
+    .action-btn.secondary:hover {
+      background: #1d4ed8;
+    }
+
+    .action-btn.outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border);
+      box-shadow: none;
+    }
+
+    .action-btn.outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* =========================================
+       模式一：成語溫習卡 (Flashcards)
+       ========================================= */
+    .flashcard-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .card-counter {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 6px 18px;
+      border-radius: 999px;
+    }
+
+    .flashcard-container {
+      width: 100%;
+      max-width: 640px;
+      min-height: 330px;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 330px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--bg-card);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #fffdf9;
+      border-color: var(--primary);
+    }
+
+    .card-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stroke-tag {
+      background: var(--primary-light);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .speak-btn {
+      background: var(--secondary-light);
+      color: #1e40af;
+      border: 1.5px solid #93c5fd;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .speak-btn:hover {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .card-front-center {
+      text-align: center;
+      my: auto;
+    }
+
+    .idiom-big {
+      font-size: clamp(2.4rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .flip-hint {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .card-back-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .back-idiom-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--primary-hover);
+      letter-spacing: 0.1em;
+    }
+
+    .detail-box {
+      background: var(--bg-subtle);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .detail-label {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #92400e;
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .detail-text {
+      font-size: 1.12rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .flashcard-nav {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      max-width: 640px;
+      justify-content: center;
+    }
+
+    .flashcard-nav .action-btn {
+      flex: 1;
+      max-width: 200px;
+      padding: 12px 18px;
+    }
+
+    /* 快速一覽網格 */
+    .idiom-grid-drawer {
+      margin-top: 28px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .idiom-grid-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-muted);
+    }
+
+    .idiom-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .idiom-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .idiom-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* =========================================
+       模式二：成語填充挑戰 (Fill-in-the-Blanks)
+       ========================================= */
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .score-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-stat {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #16a34a);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 語音引擎狀態與測試控制區 */
+    .voice-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .voice-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .voice-control span {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .test-voice-btn {
+      border: 1.5px solid #93c5fd;
+      background: var(--secondary-light);
+      color: #1e40af;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .test-voice-btn:hover {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .voice-status-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+
+    .voice-status-badge.warn {
+      color: #b45309;
+      background: #fef3c7;
+      border-color: #fcd34d;
+      cursor: pointer;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .blank-slot.selected-slot {
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35);
+      background: #fef3c7;
+    }
+
+    .blank-slot.correct {
+      border-bottom-color: var(--success);
+      background: var(--success-light);
+      color: #15803d;
+    }
+
+    .blank-slot.wrong {
+      border-bottom-color: var(--danger);
+      background: var(--danger-light);
+      color: #b91c1c;
+    }
+
+    /* 四選一選項格 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.chosen {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: #92400e;
+    }
+
+    .option-btn.correct-ans {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #15803d;
+    }
+
+    .option-btn.wrong-ans {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #b91c1c;
+    }
+
+    /* 詞庫選擇面板（Word Bank 模式） */
+    .wordbank-panel {
+      background: var(--bg-subtle);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+    }
+
+    .wordbank-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .wordbank-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wb-chip {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .wb-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .wb-chip.active-word {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 解析回饋方塊 */
+    .feedback-box {
+      display: none;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      border: 2px solid transparent;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--success-light);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--danger-light);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback-heading {
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* 測驗結算畫面 */
+    .summary-card {
+      text-align: center;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-score {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    /* =========================================
+       模式三：成語配對小遊戲 (Matching Game)
+       ========================================= */
+    .match-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-card);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .match-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .match-tile {
+      background: var(--bg-card);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 112px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .match-tile.type-idiom {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #92400e;
+      background: #fffdf7;
+    }
+
+    .match-tile.type-meaning {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .match-tile:hover:not(.matched) {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .match-tile.selected {
+      border-color: var(--secondary);
+      background: var(--secondary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    .match-tile.wrong-shake {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      animation: shake 0.35s ease;
+    }
+
+    .match-tile.matched {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #15803d;
+      opacity: 0.45;
+      pointer-events: none;
+      transform: scale(0.96);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 提示訊息浮框 */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2d2a26;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽與語音設定 -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">單元一</div>
+        <div class="brand-title">
+          <h1>成語互動練習室</h1>
+          <p>一畫至四畫（共 37 個重點成語）</p>
+        </div>
+      </div>
+
+      <div class="voice-wrapper">
+        <div class="voice-control" title="切換語音朗讀語言（嚴格區分粵語與普通話）">
+          <span>🔊 朗讀：</span>
+          <button type="button" class="lang-btn active" id="btnLangHK" onclick="setVoiceLang('zh-HK')">粵語</button>
+          <button type="button" class="lang-btn" id="btnLangTW" onclick="setVoiceLang('zh-TW')">普通話</button>
+          <button type="button" class="test-voice-btn" onclick="testCurrentVoice()">▶ 測試發音</button>
+        </div>
+        <div class="voice-status-badge" id="voiceStatusText" onclick="showVoiceHelpIfNeeded()">
+          正在偵測系統語音包...
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 三大互動模式切換 -->
+    <nav class="mode-tabs" aria-label="學習模式切換">
+      <button type="button" class="tab-btn active" id="tabFlashcard" onclick="switchMode('flashcard')">
+        <span class="tab-icon">🗂️</span>
+        <span>成語溫習卡</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabQuiz" onclick="switchMode('quiz')">
+        <span class="tab-icon">✍️</span>
+        <span>成語填充挑戰</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabMatch" onclick="switchMode('match')">
+        <span class="tab-icon">🧩</span>
+        <span>成語配對遊戲</span>
+      </button>
+    </nav>
+
+    <!-- =====================================
+         模式一：成語溫習卡 (Flashcards)
+         ===================================== -->
+    <section id="viewFlashcard" class="view-section active">
+      <div class="filter-bar">
+        <div class="filter-group" id="strokeFilters">
+          <button type="button" class="pill-btn active" data-stroke="全部" onclick="filterFlashcards('全部')">全部 (37)</button>
+          <button type="button" class="pill-btn" data-stroke="一畫" onclick="filterFlashcards('一畫')">一畫 (8)</button>
+          <button type="button" class="pill-btn" data-stroke="二畫" onclick="filterFlashcards('二畫')">二畫 (7)</button>
+          <button type="button" class="pill-btn" data-stroke="三畫" onclick="filterFlashcards('三畫')">三畫 (8)</button>
+          <button type="button" class="pill-btn" data-stroke="四畫" onclick="filterFlashcards('四畫')">四畫 (14)</button>
+        </div>
+        <button type="button" class="pill-btn" onclick="shuffleFlashcards()">🔀 隨機洗牌</button>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="card-counter" id="cardCounter">第 1 / 37 張</div>
+
+        <div class="flashcard-container" onclick="flipCard()">
+          <div class="flashcard" id="flashcardEl">
+            <!-- 正面 -->
+            <div class="card-face card-front">
+              <div class="card-top-meta">
+                <span class="stroke-tag" id="cardStrokeFront">一畫</span>
+                <button type="button" class="speak-btn" onclick="event.stopPropagation(); speakCurrentCard(false)">
+                  🔊 讀出成語
+                </button>
+              </div>
+              <div class="card-front-center">
+                <div class="idiom-big" id="cardIdiomFront">一毛不拔</div>
+              </div>
+              <div class="flip-hint">👆 點擊卡片翻面查看解釋與例句</div>
+            </div>
+
+            <!-- 背面 -->
+            <div class="card-face card-back">
+              <div class="card-top-meta">
+                <span class="back-idiom-title" id="cardIdiomBack">一毛不拔</span>
+                <button type="button" class="speak-btn" onclick="event.stopPropagation(); speakCurrentCard(true)">
+                  🔊 朗讀解釋與例句
+                </button>
+              </div>
+              <div class="card-back-content">
+                <div class="detail-box">
+                  <span class="detail-label">釋義</span>
+                  <p class="detail-text" id="cardMeaning">形容人非常吝嗇小氣，連一根汗毛也不肯拔出來幫助別人。</p>
+                </div>
+                <div class="detail-box">
+                  <span class="detail-label">例句</span>
+                  <p class="detail-text" id="cardExample">他平常十分節儉，對慈善捐款更是非常小氣，簡直是「一毛不拔」。</p>
+                </div>
+              </div>
+              <div class="flip-hint">👆 再次點擊翻回正面</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-nav">
+          <button type="button" class="action-btn outline" onclick="prevCard()">⬅️ 上一張</button>
+          <button type="button" class="action-btn" onclick="nextCard()">下一張 ➡️</button>
+        </div>
+      </div>
+
+      <!-- 快速跳轉成語一覽 -->
+      <div class="idiom-grid-drawer">
+        <div class="idiom-grid-title">📋 點選成語快速跳轉溫習：</div>
+        <div class="idiom-chips" id="idiomQuickList"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         模式二：成語填充挑戰 (Fill-in-the-Blanks)
+         ===================================== -->
+    <section id="viewQuiz" class="view-section">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button type="button" class="pill-btn active" id="modeQuizAll" onclick="startQuiz('all')">全部 25 題</button>
+          <button type="button" class="pill-btn" id="modeQuizRandom" onclick="startQuiz('random10')">隨機 10 題</button>
+          <button type="button" class="pill-btn" id="modeQuizWrong" onclick="startQuiz('wrong')">錯題重溫 (<span id="wrongCountBadge">0</span>)</button>
+        </div>
+
+        <div class="filter-group">
+          <button type="button" class="pill-btn active" id="inputModeChoice" onclick="setQuizInputMode('choice')">🎯 4 選 1 模式</button>
+          <button type="button" class="pill-btn" id="inputModeBank" onclick="setQuizInputMode('bank')">🧩 詞庫點填模式</button>
+        </div>
+      </div>
+
+      <div id="quizPlayArea">
+        <div class="quiz-header-bar">
+          <div class="score-badges">
+            <span class="badge-stat" id="quizProgressText">進度：1 / 25</span>
+            <span class="badge-stat" style="color: var(--success);" id="quizScoreText">答對：0 題</span>
+          </div>
+          <button type="button" class="speak-btn" onclick="speakQuizSentence()">🔊 朗讀題目</button>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressBar"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="question-meta">
+            <span class="q-number" id="qNumberTag">第 1 題</span>
+            <span style="font-size: 0.9rem; color: var(--text-muted);" id="inputInstruction">請點選下方最適合的成語：</span>
+          </div>
+
+          <div class="sentence-box" id="quizSentenceBox"></div>
+
+          <!-- 四選一模式容器 -->
+          <div class="options-grid" id="optionsGrid"></div>
+
+          <!-- 詞庫模式容器 -->
+          <div class="wordbank-panel" id="wordbankPanel" style="display: none;">
+            <div class="wordbank-title">👇 點選上方橫線空格，再點選詞庫中的成語填入（可篩選筆畫）：</div>
+            <div class="filter-group" style="margin-bottom: 10px;" id="wbStrokeFilter">
+              <button type="button" class="pill-btn active" onclick="filterWordBank('全部', this)">全部</button>
+              <button type="button" class="pill-btn" onclick="filterWordBank('一畫', this)">一畫</button>
+              <button type="button" class="pill-btn" onclick="filterWordBank('二畫', this)">二畫</button>
+              <button type="button" class="pill-btn" onclick="filterWordBank('三畫', this)">三畫</button>
+              <button type="button" class="pill-btn" onclick="filterWordBank('四畫', this)">四畫</button>
+            </div>
+            <div class="wordbank-list" id="wordbankList"></div>
+          </div>
+
+          <!-- 批改結果與解析 -->
+          <div class="feedback-box" id="quizFeedback">
+            <div class="feedback-heading">
+              <span id="feedbackTitle">✅ 答對了！</span>
+              <button type="button" class="speak-btn" onclick="speakQuizExplanation()">🔊 朗讀解析</button>
+            </div>
+            <p id="feedbackDetail"></p>
+          </div>
+
+          <div class="quiz-footer-actions">
+            <button type="button" class="action-btn" id="btnSubmitAnswer" onclick="checkQuizAnswer()">✔️ 提交答案</button>
+            <button type="button" class="action-btn secondary" id="btnNextQuestion" onclick="nextQuizQuestion()" style="display: none;">下一題 ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗結算畫面 -->
+      <div id="quizSummaryArea" class="summary-card" style="display: none;">
+        <h2>🎉 練習完成！</h2>
+        <div class="summary-score" id="finalScoreDisplay">20 / 25</div>
+        <p id="finalCommentText" style="font-size: 1.15rem; margin-bottom: 24px; color: var(--text-muted);"></p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="action-btn" onclick="startQuiz('all')">🔄 重新挑戰全部</button>
+          <button type="button" class="action-btn secondary" onclick="startQuiz('random10')">🎲 隨機 10 題</button>
+          <button type="button" class="action-btn outline" id="btnRetryWrongEnd" onclick="startQuiz('wrong')">📝 重溫錯題</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         模式三：成語配對小遊戲 (Matching Game)
+         ===================================== -->
+    <section id="viewMatch" class="view-section">
+      <div class="match-status-bar">
+        <div class="score-badges">
+          <span class="badge-stat">⏱️ 時間：<span id="matchTimer">0</span> 秒</span>
+          <span class="badge-stat" style="color: var(--success);">✨ 已配對：<span id="matchPairsDone">0</span> / 6 組</span>
+        </div>
+        <button type="button" class="action-btn" onclick="initMatchGame()">🔄 換一組新題目</button>
+      </div>
+
+      <p style="margin-bottom: 14px; color: var(--text-muted); font-weight: 600;">
+        💡 玩法提示：先點選一張「成語卡」，再點選對應的「解釋卡」即可消除！
+      </p>
+
+      <div class="match-grid" id="matchGrid"></div>
+    </section>
+  </main>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    /* =========================================================================
+       1. 完整成語資料庫（共 37 個成語，依圖片「單元一」目錄一畫至四畫編排）
+       ========================================================================= */
+    const IDIOM_DB = [
+      // 一畫 (8個)
+      { id: 1, idiom: "一毛不拔", stroke: "一畫", meaning: "形容人非常吝嗇小氣，連一點微小的利益也不肯付出或幫助別人。", example: "他平時非常小氣，捐款時更是分文不出，真是「一毛不拔」。" },
+      { id: 2, idiom: "一言九鼎", stroke: "一畫", meaning: "形容說話非常有分量，說出口的話就一定算數，極具信用。", example: "陳校長向來「一言九鼎」，既然答應了同學的要求，就一定會辦到。" },
+      { id: 3, idiom: "一事無成", stroke: "一畫", meaning: "連一樣事情也沒有做成，形容毫無成就。", example: "做任何事如果總是三心二意、半途而廢，最後只會「一事無成」。" },
+      { id: 4, idiom: "一波三折", stroke: "一畫", meaning: "形容事情在進行過程中遇到許多曲折和困難，很不順利。", example: "這次畢業旅行的籌備過程「一波三折」，幸好最後總算順利出發。" },
+      { id: 5, idiom: "一廂情願", stroke: "一畫", meaning: "只憑自己單方面的想法或願望去辦事，沒有考慮對方的意願或實際情況。", example: "你不問清楚對方的意見就擅自決定，這只是你「一廂情願」的想法罷了。" },
+      { id: 6, idiom: "一揮而就", stroke: "一畫", meaning: "形容才思敏捷，寫文章、寫字或畫畫很快就完成，非常流暢。", example: "這位書法家提筆蘸墨，整幅春聯「一揮而就」，筆力雄健。" },
+      { id: 7, idiom: "一概而論", stroke: "一畫", meaning: "指處理事情或看問題時，不作具體分析，全部用同一標準看待。", example: "每個學生的學習進度不同，老師不能「一概而論」，需要因材施教。" },
+      { id: 8, idiom: "一鼓作氣", stroke: "一畫", meaning: "趁著士氣最旺盛的時候，一口氣把事情完成。", example: "距離終點只剩最後一百米了，大家要「一鼓作氣」衝過去！" },
+
+      // 二畫 (7個)
+      { id: 9, idiom: "九牛一毛", stroke: "二畫", meaning: "比喻極大數量中的極小部分，微不足道。", example: "這筆捐款對大富豪來說只是「九牛一毛」，但卻能幫助許多貧困兒童。" },
+      { id: 10, idiom: "人云亦云", stroke: "二畫", meaning: "別人怎麼說，自己也跟著怎麼說，形容沒有主見，只會盲從。", example: "面對網絡上的傳言，我們要有獨立思考的能力，切忌「人云亦云」。" },
+      { id: 11, idiom: "人心惶惶", stroke: "二畫", meaning: "形容人們內心驚恐不安、局勢動盪的樣子。", example: "颱風即將正面吹襲的消息傳出後，市面上一時「人心惶惶」。" },
+      { id: 12, idiom: "人地生疏", stroke: "二畫", meaning: "對當地的人事和地理環境都不熟悉。", example: "剛轉學到新學校時，他感到「人地生疏」，幸好有熱心的同學主動幫忙。" },
+      { id: 13, idiom: "入鄉隨俗", stroke: "二畫", meaning: "到了新的地方，就順從當地的風俗習慣。", example: "到外地旅行時，我們應該「入鄉隨俗」，尊重當地的文化與禮儀。" },
+      { id: 14, idiom: "八面玲瓏", stroke: "二畫", meaning: "形容人處事圓滑周到，善於應付各方面的關係。", example: "他為人熱情又懂得照顧別人感受，在社交場合總是「八面玲瓏」。" },
+      { id: 15, idiom: "力爭上游", stroke: "二畫", meaning: "努力奮鬥，爭取向更高的目標前進，不甘落後。", example: "只要我們在學業上不斷「力爭上游」，將來一定能實現自己的夢想。" },
+
+      // 三畫 (8個)
+      { id: 16, idiom: "三緘其口", stroke: "三畫", meaning: "形容說話極度謹慎，或者閉口不肯發表任何意見。", example: "為了保守這個驚喜派對的秘密，所有同學都「三緘其口」，絕不洩露半句。" },
+      { id: 17, idiom: "千里鵝毛", stroke: "三畫", meaning: "比喻禮物雖然微薄，但情意卻十分深重。", example: "這張明信片雖然不貴重，卻代表了老朋友的祝福，可說是「千里鵝毛」。" },
+      { id: 18, idiom: "口蜜腹劍", stroke: "三畫", meaning: "形容人嘴上說得好聽，內心卻陰險惡毒，想陷害別人。", example: "我們交朋友要帶眼識人，遠離那些「口蜜腹劍」的偽君子。" },
+      { id: 19, idiom: "大言不慚", stroke: "三畫", meaning: "說大話、吹牛皮而一點也不覺得害羞或難為情。", example: "他明明沒有溫習，卻「大言不慚」地誇口說自己一定能考全級第一。" },
+      { id: 20, idiom: "大惑不解", stroke: "三畫", meaning: "感到非常疑惑，完全不明白其中的原因。", example: "看到天空突然在晴天飄起雪花，在場所有人都感到「大惑不解」。" },
+      { id: 21, idiom: "大智若愚", stroke: "三畫", meaning: "真正有大智慧的人，表面看起來好像很愚笨，不露鋒芒。", example: "王爺爺平時沉默寡言，關鍵時刻卻能化解危機，真是「大智若愚」。" },
+      { id: 22, idiom: "寸步難移", stroke: "三畫", meaning: "連一步也難以移動，形容走路極其困難或處境十分艱難。", example: "暴雨導致馬路嚴重水浸，車輛被困在路上「寸步難移」。" },
+      { id: 23, idiom: "才高八斗", stroke: "三畫", meaning: "形容人的文才非常高，學識淵博。", example: "李白「才高八斗」，寫下了無數流傳千古的優秀詩篇。" },
+
+      // 四畫 (14個)
+      { id: 24, idiom: "不平則鳴", stroke: "四畫", meaning: "受到不公平的待遇或看到不公義的事，就會發出聲音表示抗議。", example: "面對欺凌弱小的行為，我們應該勇敢「不平則鳴」，挺身而出。" },
+      { id: 25, idiom: "不折不扣", stroke: "四畫", meaning: "沒有一點折扣，表示完全、十足、名副其實。", example: "弟弟每天都抱著書本閱讀，是個「不折不扣」的小書迷。" },
+      { id: 26, idiom: "不屈不撓", stroke: "四畫", meaning: "在困難或惡勢力面前絕不屈服，意志非常堅強。", example: "運動員憑著「不屈不撓」的毅力，在受傷康復後再次奪得金牌。" },
+      { id: 27, idiom: "不倫不類", stroke: "四畫", meaning: "既不像這一類，也不像那一類，形容事物或打扮非常怪異、不協調。", example: "他穿著正式西裝卻配了一雙沙灘拖鞋，打扮得「不倫不類」。" },
+      { id: 28, idiom: "不恥下問", stroke: "四畫", meaning: "不以向地位或學問比自己低的人請教為可恥，形容虛心好學。", example: "孔子提倡「不恥下問」的精神，鼓勵大家向身邊每一個人學習。" },
+      { id: 29, idiom: "不厭其煩", stroke: "四畫", meaning: "不嫌麻煩，非常有耐心地反覆解釋或處理事情。", example: "每當我有不懂的數學題，老師總是「不厭其煩」地為我細心講解。" },
+      { id: 30, idiom: "不辭勞苦", stroke: "四畫", meaning: "不怕辛苦與勞累，盡心盡力地做事。", example: "醫護人員在疫情期間「不辭勞苦」地照顧病人，令人十分敬佩。" },
+      { id: 31, idiom: "天衣無縫", stroke: "四畫", meaning: "比喻事物或計劃周密完善，找不出一點破綻或缺陷。", example: "這個防盜系統設計得「天衣無縫」，小偷根本無機可乘。" },
+      { id: 32, idiom: "天花亂墜", stroke: "四畫", meaning: "形容說話非常動聽，但往往誇大其詞、不切實際。", example: "推銷員把這件產品吹噓得「天花亂墜」，我們購買前必須冷靜思考。" },
+      { id: 33, idiom: "心有靈犀", stroke: "四畫", meaning: "比喻雙方心意相通，不用說出來就能彼此明白。", example: "這對雙胞胎兄弟「心有靈犀」，在比賽中配合得十分默契。" },
+      { id: 34, idiom: "手足無措", stroke: "四畫", meaning: "手和腳都不知道放在哪裡好，形容遇到突發事件時驚慌失措、不知如何應付。", example: "第一次上台演講時，他緊張得「手足無措」，連講稿都拿反了。" },
+      { id: 35, idiom: "日理萬機", stroke: "四畫", meaning: "形容高級領導人每天要處理成千上萬件重要政務，非常忙碌。", example: "國家領導人每天「日理萬機」，為國家的發展操勞。" },
+      { id: 36, idiom: "水漲船高", stroke: "四畫", meaning: "水位升高，船身也跟著浮高。比喻事物隨著它所憑借的基礎提高而增長。", example: "隨著材料成本上升，這家餐廳的食品價格也跟著「水漲船高」。" },
+      { id: 37, idiom: "犬馬之勞", stroke: "四畫", meaning: "比喻像犬馬那樣奔走效勞，常用作謙詞，表示願意為別人效勞出力。", example: "這次籌辦校慶活動，若有需要幫忙的地方，我定當效「犬馬之勞」。" }
+    ];
+
+    /* =========================================================================
+       2. 25 題情境填充題庫（對應先前設計的 25 題）
+       ========================================================================= */
+    const QUIZ_QUESTIONS = [
+      { id: 1, before: "這項計劃在籌備期間", after: "，先是場地取消，後來又遇到颱風，幸好最後總算順利舉行。", answer: "一波三折", distractors: ["一揮而就", "一帆風順", "一鼓作氣"] },
+      { id: 2, before: "面對突如其來的停電，大家都感到", after: "，不知道發生了甚麼事。", answer: "人心惶惶", distractors: ["人云亦云", "心有靈犀", "大智若愚"] },
+      { id: 3, before: "剛搬到新的城市生活，起初難免感到", after: "，需要花時間適應周圍環境。", answer: "人地生疏", distractors: ["八面玲瓏", "入鄉隨俗", "手足無措"] },
+      { id: 4, before: "到外地旅遊時，我們應該", after: "，尊重當地的文化與生活習慣。", answer: "入鄉隨俗", distractors: ["人地生疏", "不倫不類", "一概而論"] },
+      { id: 5, before: "老師勉勵同學在學習上要", after: "，不要安於現狀，應不斷追求進步。", answer: "力爭上游", distractors: ["一事無成", "寸步難移", "人云亦云"] },
+      { id: 6, before: "雖然這份禮物價值不高，但卻代表了朋友深厚的友情，可說是", after: "。", answer: "千里鵝毛", distractors: ["九牛一毛", "一毛不拔", "天花亂墜"] },
+      { id: 7, before: "那位書法家運筆如飛，整幅作品", after: "，令在場觀眾讚嘆不已。", answer: "一揮而就", distractors: ["一波三折", "寸步難移", "手足無措"] },
+      { id: 8, before: "我們不能把所有事情", after: "，必須仔細分析每一個案的特殊情況。", answer: "一概而論", distractors: ["一廂情願", "一言九鼎", "三緘其口"] },
+      { id: 9, before: "賽跑比賽開始前，教練鼓勵大家", after: "，爭取在起跑階段就取得優勢。", answer: "一鼓作氣", distractors: ["一事無成", "一毛不拔", "不厭其煩"] },
+      { id: 10, before: "做人處事切忌", after: "，表面對人笑臉迎人，暗地裡卻想陷害對方。", answer: "口蜜腹劍", distractors: ["八面玲瓏", "心有靈犀", "不恥下問"] },
+      { id: 11, before: "他平時看起來傻傻的，沒想到在關鍵時刻總能提出精闢的見解，真是", after: "。", answer: "大智若愚", distractors: ["大言不慚", "才高八斗", "大惑不解"] },
+      { id: 12, before: "突發意外發生時，他一時之間", after: "，完全不知道該先打電話給誰求助。", answer: "手足無措", distractors: ["心有靈犀", "不辭勞苦", "天衣無縫"] },
+      { id: 13, before: "國家元首每天", after: "，要處理大量政務，十分辛苦。", answer: "日理萬機", distractors: ["一事無成", "水漲船高", "犬馬之勞"] },
+      { id: 14, before: "近年來物價", after: "，許多家庭的日常開支也隨之增加。", answer: "水漲船高", distractors: ["九牛一毛", "寸步難移", "天衣無縫"] },
+      { id: 15, before: "面對挫折與打擊，他始終保持", after: "的精神，絕不輕易放棄。", answer: "不屈不撓", distractors: ["不倫不類", "一廂情願", "大言不慚"] },
+      { id: 16, before: "只要有需要，我隨時願意為大家效一點", after: "，分擔一些工作。", answer: "犬馬之勞", distractors: ["九牛一毛", "千里鵝毛", "一毛不拔"] },
+      { id: 17, before: "他的謊言被拆穿後，依然", after: "，毫無愧疚之心。", answer: "大言不慚", distractors: ["三緘其口", "大智若愚", "不恥下問"] },
+      { id: 18, before: "對於這道難題，他", after: "，向老師請教了好幾次才完全明白。", answer: "大惑不解", distractors: ["心有靈犀", "才高八斗", "天衣無縫"] },
+      { id: 19, before: "遇到不公義的事情，我們應該勇敢", after: "，為弱勢發聲。", answer: "不平則鳴", distractors: ["三緘其口", "人云亦云", "不倫不類"] },
+      { id: 20, before: "這套方案規劃得", after: "，每個細節都考慮周全，幾乎沒有破綻。", answer: "天衣無縫", distractors: ["不倫不類", "天花亂墜", "一波三折"] },
+      { id: 21, before: "雖然捐出五百元對富商來說只是", after: "，但對貧困家庭而言卻是及時雨。", answer: "九牛一毛", distractors: ["千里鵝毛", "一毛不拔", "才高八斗"] },
+      { id: 22, before: "面對謠言，我們不應", after: "，而要先查證事實的真相。", answer: "人云亦云", distractors: ["一言九鼎", "不平則鳴", "三緘其口"] },
+      { id: 23, before: "既然答應了別人，就要做到", after: "，不能隨便食言。", answer: "一言九鼎", distractors: ["大言不慚", "天花亂墜", "一廂情願"] },
+      { id: 24, before: "這個項目要是沒有趁熱打鐵完成，拖下去恐怕會", after: "。", answer: "一事無成", distractors: ["一揮而就", "一鼓作氣", "不折不扣"] },
+      { id: 25, before: "我們向經驗豐富的前輩請教，是一種", after: "的表現，不是丟臉的事。", answer: "不恥下問", distractors: ["不厭其煩", "大言不慚", "不屈不撓"] }
+    ];
+
+    /* =========================================================================
+       3. 語音朗讀模組 (Web Speech API - 嚴格過濾粵語語音包，杜絕退回普通話)
+       ========================================================================= */
+    let currentVoiceLang = "zh-HK";
+    let availableVoices = [];
+    let isCantoneseMissing = false;
+
+    // 判斷是否為普通話語音（用於在粵語模式下嚴格排除）
+    function isMandarinVoice(v) {
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      const mandarinLangs = ["zh-cn", "zh-tw", "zh-sg", "cmn"];
+      const mandarinNames = [
+        "mandarin", "普通話", "普通话", "國語", "国语",
+        "tingting", "ting-ting", "meijia", "mei-jia",
+        "xiaoxiao", "yunxi", "yunyang", "yunjhe", "hsiaochen", "kangkang", "yaoyao", "huihui"
+      ];
+      return mandarinLangs.some(code => lang.includes(code)) ||
+             mandarinNames.some(kw => name.includes(kw));
+    }
+
+    // 判斷是否為正宗粵語（香港廣東話）語音
+    function isCantoneseVoice(v) {
+      if (isMandarinVoice(v)) return false;
+      const lang = (v.lang || "").toLowerCase();
+      const name = (v.name || "").toLowerCase();
+      const cantoneseLangs = ["zh-hk", "yue-hk", "yue", "zh_hk"];
+      const cantoneseNames = [
+        "cantonese", "粵語", "粤语", "廣東話", "广东话",
+        "hong kong", "hongkong", "香港",
+        "sinji", "sin-ji", "wanlung", "hiumaan", "hiugaai", "danny"
+      ];
+      return cantoneseLangs.some(code => lang === code || lang.startsWith(code)) ||
+             cantoneseNames.some(kw => name.includes(kw));
+    }
+
+    // 從粵語語音池中優先挑選男聲（如 WanLung, Danny, Male, 男），其次為任何粵語語音
+    function getStrictCantoneseVoice() {
+      if (!availableVoices.length && "speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+      const hkVoices = availableVoices.filter(isCantoneseVoice);
+      if (!hkVoices.length) return null;
+
+      const maleKeywords = ["wanlung", "danny", "male", "男"];
+      const maleHk = hkVoices.find(v =>
+        maleKeywords.some(kw => (v.name || "").toLowerCase().includes(kw))
+      );
+      return maleHk || hkVoices[0];
+    }
+
+    // 從普通話語音池中優先挑選男聲
+    function getStrictMandarinVoice() {
+      if (!availableVoices.length && "speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+      const mVoices = availableVoices.filter(isMandarinVoice);
+      if (!mVoices.length) return null;
+
+      const maleKeywords = ["yunjhe", "yunxi", "yunyang", "kangkang", "male", "男"];
+      const maleM = mVoices.find(v =>
+        maleKeywords.some(kw => (v.name || "").toLowerCase().includes(kw))
+      );
+      return maleM || mVoices[0];
+    }
+
+    // 更新頂部語音狀態提示列
+    function updateVoiceStatusUI() {
+      const statusEl = document.getElementById("voiceStatusText");
+      if (!statusEl) return;
+
+      if (!("speechSynthesis" in window)) {
+        statusEl.textContent = "⚠️ 瀏覽器不支援語音朗讀";
+        statusEl.classList.add("warn");
+        return;
+      }
+
+      if (currentVoiceLang === "zh-HK") {
+        const hkVoice = getStrictCantoneseVoice();
+        if (hkVoice) {
+          isCantoneseMissing = false;
+          statusEl.classList.remove("warn");
+          statusEl.textContent = `目前語音：${hkVoice.name} (${hkVoice.lang})`;
+        } else {
+          isCantoneseMissing = true;
+          statusEl.classList.add("warn");
+          statusEl.textContent = "⚠️ 未偵測到粵語語音包（按此查看啟用教學）";
+        }
+      } else {
+        isCantoneseMissing = false;
+        statusEl.classList.remove("warn");
+        const mVoice = getStrictMandarinVoice();
+        statusEl.textContent = mVoice
+          ? `目前語音：${mVoice.name} (${mVoice.lang})`
+          : "目前語音：系統預設普通話 (zh-TW)";
+      }
+    }
+
+    function showVoiceHelpIfNeeded() {
+      if (currentVoiceLang === "zh-HK" && isCantoneseMissing) {
+        showToast("請於裝置「設定 > 輔助使用 > 朗讀內容 > 聲音 > 中文（香港）」下載粵語語音包！");
+      }
+    }
+
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceStatusUI();
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      // 針對部分 iOS Safari / Chrome 非同步延遲載入語音列表的補強輪詢
+      setTimeout(loadVoices, 300);
+      setTimeout(loadVoices, 1200);
+    }
+
+    function setVoiceLang(lang) {
+      currentVoiceLang = lang;
+      document.getElementById("btnLangHK").classList.toggle("active", lang === "zh-HK");
+      document.getElementById("btnLangTW").classList.toggle("active", lang === "zh-TW");
+      updateVoiceStatusUI();
+
+      if (lang === "zh-HK") {
+        const hkVoice = getStrictCantoneseVoice();
+        if (hkVoice) {
+          showToast(`已切換為粵語朗讀（${hkVoice.name}）`);
+        } else {
+          showToast("已切換為粵語模式，若發音異常請於系統下載「中文（香港）」語音包");
+        }
+      } else {
+        showToast("已切換為普通話朗讀");
+      }
+    }
+
+    function testCurrentVoice() {
+      if (currentVoiceLang === "zh-HK") {
+        speakText("你好，而家係粵語發音測試，一毛不拔。");
+      } else {
+        speakText("你好，現在是普通話發音測試，一毛不拔。");
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音朗讀功能");
+        return;
+      }
+      if (!availableVoices.length) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.92; // 適合小學生的清晰語速
+      utterance.pitch = 0.95;
+
+      if (currentVoiceLang === "zh-HK") {
+        // 嚴格指定 zh-HK，絕不 fallback 到普通話 voice 物件
+        utterance.lang = "zh-HK";
+        const hkVoice = getStrictCantoneseVoice();
+        if (hkVoice) {
+          utterance.voice = hkVoice;
+          utterance.lang = hkVoice.lang || "zh-HK";
+        } else {
+          // 明確清空 voice，強制瀏覽器原生 TTS 引擎依據 lang = 'zh-HK' 嘗試調用系統粵語引擎
+          utterance.voice = null;
+        }
+      } else {
+        utterance.lang = "zh-TW";
+        const mVoice = getStrictMandarinVoice();
+        if (mVoice) {
+          utterance.voice = mVoice;
+          utterance.lang = mVoice.lang || "zh-TW";
+        }
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function setVoiceLang(lang) {
+      currentVoiceLang = lang;
+      document.getElementById("btnLangHK").classList.toggle("active", lang === "zh-HK");
+      document.getElementById("btnLangTW").classList.toggle("active", lang === "zh-TW");
+      showToast(lang === "zh-HK" ? "已切換為粵語朗讀" : "已切換為普通話朗讀");
+    }
+
+    // 挑選最匹配的男聲（常見男聲關鍵字：Danny, Sin-Ji 除外, WanLung, YunJhe, Male, 男 等）
+    function getBestMaleVoice(lang) {
+      if (!availableVoices.length) loadVoices();
+      const targetPrefix = lang.toLowerCase();
+      const langVoices = availableVoices.filter(v => v.lang.toLowerCase().includes(targetPrefix));
+      const pool = langVoices.length ? langVoices : availableVoices.filter(v => v.lang.toLowerCase().startsWith("zh"));
+
+      const maleKeywords = ["wanlung", "yunjhe", "danny", "male", "男", "kangkang", "yunyang", "yunxi"];
+      const maleVoice = pool.find(v =>
+        maleKeywords.some(kw => v.name.toLowerCase().includes(kw))
+      );
+
+      return maleVoice || pool[0] || null;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音朗讀功能");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = currentVoiceLang;
+      utterance.rate = 0.92; // 適合小學生的清晰語速
+      utterance.pitch = 0.95;
+
+      const selectedVoice = getBestMaleVoice(currentVoiceLang);
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    /* =========================================================================
+       4. 分頁切換邏輯
+       ========================================================================= */
+    function switchMode(mode) {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      ["flashcard", "quiz", "match"].forEach(m => {
+        const cap = m.charAt(0).toUpperCase() + m.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("active", m === mode);
+        document.getElementById("view" + cap).classList.toggle("active", m === mode);
+      });
+
+      if (mode === "match" && !matchInitialized) {
+        initMatchGame();
+      }
+    }
+
+    /* =========================================================================
+       5. 模式一：成語溫習卡 (Flashcards)
+       ========================================================================= */
+    let filteredCards = [...IDIOM_DB];
+    let currentCardIndex = 0;
+
+    function filterFlashcards(stroke) {
+      document.querySelectorAll("#strokeFilters .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.stroke === stroke);
+      });
+
+      filteredCards = stroke === "全部"
+        ? [...IDIOM_DB]
+        : IDIOM_DB.filter(item => item.stroke === stroke);
+
+      currentCardIndex = 0;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      currentCardIndex = 0;
+      renderFlashcard();
+      showToast("已重新洗牌！");
+    }
+
+    function renderFlashcard() {
+      const cardEl = document.getElementById("flashcardEl");
+      cardEl.classList.remove("flipped");
+
+      const item = filteredCards[currentCardIndex];
+      document.getElementById("cardCounter").textContent = `第 ${currentCardIndex + 1} / ${filteredCards.length} 張`;
+      document.getElementById("cardStrokeFront").textContent = item.stroke;
+      document.getElementById("cardIdiomFront").textContent = item.idiom;
+      document.getElementById("cardIdiomBack").textContent = item.idiom;
+      document.getElementById("cardMeaning").textContent = item.meaning;
+      document.getElementById("cardExample").textContent = item.example;
+
+      // 更新底部快速一覽
+      const quickList = document.getElementById("idiomQuickList");
+      quickList.innerHTML = "";
+      filteredCards.forEach((c, idx) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "idiom-chip" + (idx === currentCardIndex ? " active" : "");
+        chip.textContent = c.idiom;
+        chip.onclick = () => {
+          currentCardIndex = idx;
+          renderFlashcard();
+        };
+        quickList.appendChild(chip);
+      });
+    }
+
+    function flipCard() {
+      document.getElementById("flashcardEl").classList.toggle("flipped");
+    }
+
+    function prevCard() {
+      currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function nextCard() {
+      currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function speakCurrentCard(includeDetail) {
+      const item = filteredCards[currentCardIndex];
+      if (!includeDetail) {
+        speakText(item.idiom);
+      } else {
+        speakText(`${item.idiom}。解釋：${item.meaning}。例句：${item.example}`);
+      }
+    }
+
+    /* =========================================================================
+       6. 模式二：成語填充挑戰 (Fill-in-the-Blanks Quiz)
+       ========================================================================= */
+    let activeQuizList = [];
+    let currentQIdx = 0;
+    let quizScore = 0;
+    let selectedAnswer = "";
+    let isQuestionAnswered = false;
+    let quizInputMode = "choice"; // 'choice' | 'bank'
+    let wrongQuestionIds = new Set();
+
+    function startQuiz(type) {
+      document.getElementById("modeQuizAll").classList.toggle("active", type === "all");
+      document.getElementById("modeQuizRandom").classList.toggle("active", type === "random10");
+      document.getElementById("modeQuizWrong").classList.toggle("active", type === "wrong");
+
+      if (type === "wrong") {
+        if (wrongQuestionIds.size === 0) {
+          showToast("太棒了！目前沒有錯題需要重溫。");
+          document.getElementById("modeQuizWrong").classList.remove("active");
+          document.getElementById("modeQuizAll").classList.add("active");
+          return;
+        }
+        activeQuizList = QUIZ_QUESTIONS.filter(q => wrongQuestionIds.has(q.id));
+      } else if (type === "random10") {
+        const shuffled = [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5);
+        activeQuizList = shuffled.slice(0, 10);
+      } else {
+        activeQuizList = [...QUIZ_QUESTIONS];
+      }
+
+      currentQIdx = 0;
+      quizScore = 0;
+      document.getElementById("quizPlayArea").style.display = "block";
+      document.getElementById("quizSummaryArea").style.display = "none";
+      renderQuizQuestion();
+    }
+
+    function setQuizInputMode(mode) {
+      quizInputMode = mode;
+      document.getElementById("inputModeChoice").classList.toggle("active", mode === "choice");
+      document.getElementById("inputModeBank").classList.toggle("active", mode === "bank");
+
+      document.getElementById("optionsGrid").style.display = mode === "choice" ? "grid" : "none";
+      document.getElementById("wordbankPanel").style.display = mode === "bank" ? "block" : "none";
+      document.getElementById("inputInstruction").textContent =
+        mode === "choice" ? "請點選下方最適合的成語：" : "請點選詞庫中的成語填入橫線空格：";
+
+      if (mode === "bank") {
+        renderWordBank("全部");
+      }
+    }
+
+    function renderWordBank(strokeFilter) {
+      const listEl = document.getElementById("wordbankList");
+      listEl.innerHTML = "";
+      const items = strokeFilter === "全部"
+        ? IDIOM_DB
+        : IDIOM_DB.filter(i => i.stroke === strokeFilter);
+
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wb-chip" + (selectedAnswer === item.idiom ? " active-word" : "");
+        btn.textContent = item.idiom;
+        btn.disabled = isQuestionAnswered;
+        btn.onclick = () => {
+          if (isQuestionAnswered) return;
+          selectedAnswer = item.idiom;
+          updateBlankSlotText(item.idiom);
+          document.querySelectorAll(".wb-chip").forEach(c => c.classList.remove("active-word"));
+          btn.classList.add("active-word");
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function filterWordBank(stroke, btnEl) {
+      document.querySelectorAll("#wbStrokeFilter .pill-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderWordBank(stroke);
+    }
+
+    function updateBlankSlotText(text) {
+      const slot = document.getElementById("activeBlankSlot");
+      if (slot) {
+        slot.textContent = text || "　　　　";
+      }
+    }
+
+    function renderQuizQuestion() {
+      isQuestionAnswered = false;
+      selectedAnswer = "";
+
+      const q = activeQuizList[currentQIdx];
+      const total = activeQuizList.length;
+
+      document.getElementById("quizProgressText").textContent = `進度：${currentQIdx + 1} / ${total}`;
+      document.getElementById("quizScoreText").textContent = `答對：${quizScore} 題`;
+      document.getElementById("quizProgressBar").style.width = `${(currentQIdx / total) * 100}%`;
+      document.getElementById("qNumberTag").textContent = `第 ${currentQIdx + 1} 題`;
+
+      // 渲染句子與可點擊空格
+      const sentenceBox = document.getElementById("quizSentenceBox");
+      sentenceBox.innerHTML = `${q.before}<span class="blank-slot selected-slot" id="activeBlankSlot" onclick="clearBlankSelection()">　　　　</span>${q.after}`;
+
+      // 渲染四選一按鈕
+      const optionsGrid = document.getElementById("optionsGrid");
+      optionsGrid.innerHTML = "";
+      const choices = [q.answer, ...q.distractors].sort(() => Math.random() - 0.5);
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = choice;
+        btn.onclick = () => {
+          if (isQuestionAnswered) return;
+          selectedAnswer = choice;
+          updateBlankSlotText(choice);
+          document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("chosen"));
+          btn.classList.add("chosen");
+        };
+        optionsGrid.appendChild(btn);
+      });
+
+      if (quizInputMode === "bank") {
+        renderWordBank("全部");
+      }
+
+      // 重設回饋與按鈕狀態
+      const fb = document.getElementById("quizFeedback");
+      fb.className = "feedback-box";
+      document.getElementById("btnSubmitAnswer").style.display = "inline-flex";
+      document.getElementById("btnNextQuestion").style.display = "none";
+    }
+
+    function clearBlankSelection() {
+      if (isQuestionAnswered) return;
+      selectedAnswer = "";
+      updateBlankSlotText("");
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("chosen"));
+      document.querySelectorAll(".wb-chip").forEach(c => c.classList.remove("active-word"));
+    }
+
+    function checkQuizAnswer() {
+      if (isQuestionAnswered) return;
+      if (!selectedAnswer) {
+        showToast("請先選擇一個成語填入空格！");
+        return;
+      }
+
+      isQuestionAnswered = true;
+      const q = activeQuizList[currentQIdx];
+      const isCorrect = selectedAnswer === q.answer;
+      const slot = document.getElementById("activeBlankSlot");
+      slot.classList.remove("selected-slot");
+
+      const idiomInfo = IDIOM_DB.find(item => item.idiom === q.answer);
+      const meaningText = idiomInfo ? idiomInfo.meaning : "";
+
+      const fb = document.getElementById("quizFeedback");
+      const fbTitle = document.getElementById("feedbackTitle");
+      const fbDetail = document.getElementById("feedbackDetail");
+
+      if (isCorrect) {
+        quizScore++;
+        wrongQuestionIds.delete(q.id);
+        slot.classList.add("correct");
+        fb.className = "feedback-box show is-correct";
+        fbTitle.textContent = `✅ 答對了！正確答案是「${q.answer}」`;
+      } else {
+        wrongQuestionIds.add(q.id);
+        slot.classList.add("wrong");
+        fb.className = "feedback-box show is-wrong";
+        fbTitle.textContent = `❌ 再接再厲！正確答案是「${q.answer}」`;
+      }
+
+      fbDetail.innerHTML = `<strong>釋義：</strong>${meaningText}`;
+      document.getElementById("wrongCountBadge").textContent = wrongQuestionIds.size;
+      document.getElementById("quizScoreText").textContent = `答對：${quizScore} 題`;
+
+      // 標示四選一按鈕正誤並鎖定
+      document.querySelectorAll(".option-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.classList.add("correct-ans");
+        } else if (btn.textContent === selectedAnswer && !isCorrect) {
+          btn.classList.add("wrong-ans");
+        }
+      });
+
+      document.querySelectorAll(".wb-chip").forEach(c => c.disabled = true);
+
+      document.getElementById("btnSubmitAnswer").style.display = "none";
+      const nextBtn = document.getElementById("btnNextQuestion");
+      nextBtn.style.display = "inline-flex";
+      nextBtn.textContent = currentQIdx === activeQuizList.length - 1 ? "查看總成績 🏆" : "下一題 ➡️";
+    }
+
+    function nextQuizQuestion() {
+      currentQIdx++;
+      if (currentQIdx < activeQuizList.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      document.getElementById("quizProgressBar").style.width = "100%";
+      document.getElementById("quizPlayArea").style.display = "none";
+      document.getElementById("quizSummaryArea").style.display = "block";
+
+      const total = activeQuizList.length;
+      const percent = Math.round((quizScore / total) * 100);
+      document.getElementById("finalScoreDisplay").textContent = `${quizScore} / ${total} 題 (${percent}%)`;
+
+      let comment = "";
+      if (percent === 100) comment = "太厲害了！全部答對，你已經完全掌握單元一的成語了！🌟";
+      else if (percent >= 80) comment = "表現非常優秀！只要再複習幾題錯題就十全十美了！👏";
+      else if (percent >= 60) comment = "不錯的開始！建議回到「成語溫習卡」再重溫不熟悉的詞語喔！💪";
+      else comment = "加油！先到「成語溫習卡」聽一聽發音與解釋，再來挑戰一次吧！📖";
+
+      document.getElementById("finalCommentText").textContent = comment;
+      document.getElementById("btnRetryWrongEnd").style.display = wrongQuestionIds.size > 0 ? "inline-flex" : "none";
+    }
+
+    function speakQuizSentence() {
+      const q = activeQuizList[currentQIdx];
+      const fillWord = selectedAnswer || "甚麼";
+      speakText(`${q.before}，${fillWord}，${q.after}`);
+    }
+
+    function speakQuizExplanation() {
+      const q = activeQuizList[currentQIdx];
+      const idiomInfo = IDIOM_DB.find(item => item.idiom === q.answer);
+      if (idiomInfo) {
+        speakText(`正確答案是${q.answer}。意思是：${idiomInfo.meaning}`);
+      }
+    }
+
+    /* =========================================================================
+       7. 模式三：成語配對小遊戲 (Matching Game)
+       ========================================================================= */
+    let matchInitialized = false;
+    let selectedTile = null;
+    let matchedPairsCount = 0;
+    let matchSeconds = 0;
+    let matchTimerInterval = null;
+    let lockBoard = false;
+
+    function initMatchGame() {
+      matchInitialized = true;
+      selectedTile = null;
+      matchedPairsCount = 0;
+      matchSeconds = 0;
+      lockBoard = false;
+
+      clearInterval(matchTimerInterval);
+      document.getElementById("matchTimer").textContent = "0";
+      document.getElementById("matchPairsDone").textContent = "0";
+
+      matchTimerInterval = setInterval(() => {
+        matchSeconds++;
+        document.getElementById("matchTimer").textContent = matchSeconds;
+      }, 1000);
+
+      // 隨機抽出 6 個成語
+      const chosen = [...IDIOM_DB].sort(() => Math.random() - 0.5).slice(0, 6);
+      const tilesData = [];
+
+      chosen.forEach(item => {
+        tilesData.push({ pairId: item.id, type: "idiom", text: item.idiom });
+        tilesData.push({ pairId: item.id, type: "meaning", text: item.meaning });
+      });
+
+      // 打亂 12 張卡片順序
+      tilesData.sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById("matchGrid");
+      grid.innerHTML = "";
+
+      tilesData.forEach(data => {
+        const tile = document.createElement("div");
+        tile.className = `match-tile type-${data.type}`;
+        tile.textContent = data.text;
+        tile.dataset.pairId = data.pairId;
+        tile.dataset.type = data.type;
+
+        tile.onclick = () => handleTileClick(tile, data);
+        grid.appendChild(tile);
+      });
+    }
+
+    function handleTileClick(tile, data) {
+      if (lockBoard || tile.classList.contains("matched") || tile === selectedTile) return;
+
+      if (data.type === "idiom") {
+        speakText(data.text);
+      }
+
+      if (!selectedTile) {
+        selectedTile = tile;
+        tile.classList.add("selected");
+        return;
+      }
+
+      // 檢查是否同類型（例如兩張都是成語卡）
+      if (selectedTile.dataset.type === tile.dataset.type) {
+        selectedTile.classList.remove("selected");
+        selectedTile = tile;
+        tile.classList.add("selected");
+        return;
+      }
+
+      // 比對 pairId
+      if (selectedTile.dataset.pairId === tile.dataset.pairId) {
+        selectedTile.classList.remove("selected");
+        selectedTile.classList.add("matched");
+        tile.classList.add("matched");
+        selectedTile = null;
+        matchedPairsCount++;
+        document.getElementById("matchPairsDone").textContent = matchedPairsCount;
+
+        if (matchedPairsCount === 6) {
+          clearInterval(matchTimerInterval);
+          showToast(`🎉 恭喜完成配對！總共用時 ${matchSeconds} 秒！`);
+        }
+      } else {
+        lockBoard = true;
+        tile.classList.add("wrong-shake");
+        selectedTile.classList.add("wrong-shake");
+
+        setTimeout(() => {
+          tile.classList.remove("wrong-shake", "selected");
+          if (selectedTile) selectedTile.classList.remove("wrong-shake", "selected");
+          selectedTile = null;
+          lockBoard = false;
+        }, 550);
+      }
+    }
+
+    /* =========================================================================
+       8. 初始化載入
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderFlashcard();
+      startQuiz("all");
+    });
+  </script>
+</body>
+</html>

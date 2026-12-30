@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小五英文默書溫習大師 — Dictation 5</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for gamification feedback -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+        /* Hide scrollbars on tab bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 3D Flashcard flip animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        /* Boxed key word styling mimicking worksheet */
+        .boxed-key {
+            display: inline-block;
+            border: 2px solid #2563eb;
+            background-color: #eff6ff;
+            color: #1e40af;
+            border-radius: 0.375rem;
+            padding: 0 0.35rem;
+            margin: 0 0.1rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .boxed-key-amber {
+            display: inline-block;
+            border: 2px solid #d97706;
+            background-color: #fffbeb;
+            color: #92400e;
+            border-radius: 0.375rem;
+            padding: 0 0.35rem;
+            margin: 0 0.1rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .boxed-sentence {
+            border: 2px solid #4f46e5;
+            background-color: #eef2ff;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-16">
+
+    <!-- Toast Notification Banner (replaces alert/confirm) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-inner" class="px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+
+        <!-- Header / Dashboard -->
+        <header class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-indigo-100 mb-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Brand & Title -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-lg shadow-indigo-200 shrink-0">
+                        🇯🇵
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-1">
+                            <span>小學五年級英文科</span>
+                            <span>•</span>
+                            <span>Travel & Family</span>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                            小五英文默書溫習大師 — Dictation 5
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Gamification & Score Tracker -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-slate-50 p-2.5 sm:p-3 rounded-2xl border border-slate-200/80">
+                    <!-- Target Score -->
+                    <div class="bg-white rounded-xl p-2 text-center border border-blue-100 shadow-sm">
+                        <label for="target-score" class="block text-[11px] font-bold text-blue-600">🎯 目標分數</label>
+                        <input id="target-score" type="number" min="0" max="100" value="100"
+                            class="w-full text-center font-extrabold text-lg sm:text-xl text-blue-900 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-400 rounded-md">
+                    </div>
+                    <!-- Actual Score -->
+                    <div class="bg-white rounded-xl p-2 text-center border border-emerald-100 shadow-sm">
+                        <label for="actual-score" class="block text-[11px] font-bold text-emerald-600">📝 實際分數</label>
+                        <input id="actual-score" type="number" min="0" max="100" value="0"
+                            class="w-full text-center font-extrabold text-lg sm:text-xl text-emerald-900 bg-transparent focus:outline-none focus:ring-2 focus:ring-emerald-400 rounded-md">
+                    </div>
+                    <!-- Star Points -->
+                    <div class="bg-amber-50 rounded-xl p-2 text-center border border-amber-200 shadow-sm flex flex-col justify-center">
+                        <span class="block text-[11px] font-bold text-amber-700">⭐ 星星積分</span>
+                        <span id="star-points" class="font-extrabold text-lg sm:text-xl text-amber-600">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar & Speech Controls Bar -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Target Progress -->
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                        <span>目標達成進度</span>
+                        <span id="progress-label">0 / 100 分 (0%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Built-in TTS Voice & Speed Controls -->
+                <div class="flex flex-wrap items-center gap-2 bg-indigo-50/70 px-3 py-2 rounded-2xl border border-indigo-100">
+                    <span class="text-xs font-bold text-indigo-700 flex items-center gap-1">🔊 語音設定</span>
+                    <select id="voice-select" aria-label="選擇英文發音"
+                        class="text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1 text-slate-700 max-w-[170px] focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <option value="">載入語音中...</option>
+                    </select>
+                    <select id="speed-select" aria-label="朗讀速度"
+                        class="text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <option value="0.6">0.6x 慢速</option>
+                        <option value="0.8" selected>0.8x 適中偏慢</option>
+                        <option value="1.0">1.0x 正常</option>
+                    </select>
+                    <button id="stop-speech-btn" onclick="stopSpeech()"
+                        class="text-xs bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold px-2.5 py-1 rounded-lg transition">
+                        ⏹ 停止
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs (5 Modules) -->
+        <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5" role="tablist">
+            <button data-tab="vocab" onclick="switchTab('vocab')"
+                class="tab-btn active shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-blue-600 text-white shadow-blue-200">
+                A(i) 詞彙
+            </button>
+            <button data-tab="passage" onclick="switchTab('passage')"
+                class="tab-btn shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                A(ii) 段落聽默
+            </button>
+            <button data-tab="recite" onclick="switchTab('recite')"
+                class="tab-btn shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                B. 背默句子
+            </button>
+            <button data-tab="common" onclick="switchTab('common')"
+                class="tab-btn shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                C. 常見詞彙
+            </button>
+            <button data-tab="bonus" onclick="switchTab('bonus')"
+                class="tab-btn shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                D. Bonus 挑戰
+            </button>
+        </nav>
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: A(i) Vocabulary                                  -->
+        <!-- ======================================================= -->
+        <section id="tab-vocab" class="tab-panel space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">A(i) Vocabulary 核心詞彙 (8題)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">藍框標示為工作紙方格重點字詞，建議多加溫習拼寫！</p>
+                    </div>
+                    <!-- Mode Toggle -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-2xl shrink-0">
+                        <button id="vocab-mode-flash-btn" onclick="setVocabMode('flash')"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition">
+                            🃏 閃卡模式
+                        </button>
+                        <button id="vocab-mode-spell-btn" onclick="setVocabMode('spell')"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            ✍️ 聽寫練習
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flashcards View -->
+                <div id="vocab-flash-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Spelling Practice View -->
+                <div id="vocab-spell-view" class="hidden space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: A(ii) Passage                                    -->
+        <!-- ======================================================= -->
+        <section id="tab-passage" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-100">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">A(ii) Passage 段落聽默 — Travel to Japan</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">包含 3 段全文、重點方格提示、習慣用語解釋及聽寫練習。</p>
+                    </div>
+                    <button onclick="speakFullPassage()"
+                        class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm px-5 py-2.5 rounded-2xl shadow-md shadow-indigo-200 transition shrink-0">
+                        <span>🔊</span> 朗讀全文 (Full Passage)
+                    </button>
+                </div>
+
+                <!-- 3 Study Modes -->
+                <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-2xl mb-5">
+                    <button id="passage-mode-read-btn" onclick="setPassageMode('read')"
+                        class="flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition">
+                        📖 閱讀模式
+                    </button>
+                    <button id="passage-mode-fill-btn" onclick="setPassageMode('fill')"
+                        class="flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                        🧩 重點填空
+                    </button>
+                    <button id="passage-mode-dict-btn" onclick="setPassageMode('dict')"
+                        class="flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                        🎧 聽寫挑戰
+                    </button>
+                </div>
+
+                <!-- Mode A: Read & Study -->
+                <div id="passage-read-view" class="space-y-4"></div>
+
+                <!-- Mode B: Fill in the Blanks -->
+                <div id="passage-fill-view" class="hidden space-y-4"></div>
+
+                <!-- Mode C: Sentence Dictation -->
+                <div id="passage-dict-view" class="hidden space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: B. Recite Dictation                              -->
+        <!-- ======================================================= -->
+        <section id="tab-recite" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-100 space-y-5">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">B. Recite Dictation 背默句子</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">第一句全句標註重點；第二句留意關鍵字 <span class="boxed-key-amber">feast</span>（盛宴／大餐）。</p>
+                </div>
+
+                <!-- Sentences List -->
+                <div id="recite-list" class="space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: C. Common Vocabulary (Family)                    -->
+        <!-- ======================================================= -->
+        <section id="tab-common" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">C. Common Vocabulary 家庭成員詞彙</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">共 10 個必考詞彙，另附相片手寫補充詞彙 <span class="font-bold text-amber-700">daughter（女兒）</span>。</p>
+                    </div>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-2xl shrink-0">
+                        <button id="common-mode-flash-btn" onclick="setCommonMode('flash')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-600 shadow-sm transition">
+                            🃏 閃卡
+                        </button>
+                        <button id="common-mode-spell-btn" onclick="setCommonMode('spell')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            ✍️ 拼寫測驗
+                        </button>
+                        <button id="common-mode-match-btn" onclick="setCommonMode('match')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            🔗 配對遊戲
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flashcards View -->
+                <div id="common-flash-view" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                <!-- Spelling Quiz View -->
+                <div id="common-spell-view" class="hidden space-y-3"></div>
+
+                <!-- Matching Game View -->
+                <div id="common-match-view" class="hidden space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 5: D. Bonus Dictation                               -->
+        <!-- ======================================================= -->
+        <section id="tab-bonus" class="tab-panel hidden space-y-5">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-100 space-y-6">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">D. Bonus 挑戰 — Travel Activities</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        題目：Write activities that you can do when you go travelling (do not repeat Part A, B, C).
+                    </p>
+                    <div class="mt-2 inline-flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-3 py-2 rounded-xl">
+                        <span>⚠️ 溫馨提示：工作紙例子中的 <strong>visit a museum</strong> 已於 Part A(i) 出現，Bonus 作答時請避免重複！</span>
+                    </div>
+                </div>
+
+                <!-- Custom Input Box -->
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4 space-y-3">
+                    <h3 class="font-bold text-sm text-indigo-900">✍️ 新增我的旅遊活動短語（自動儲存並可朗讀）</h3>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="bonus-custom-en" type="text" placeholder="輸入英文短語，例如：take a cable car"
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <input id="bonus-custom-zh" type="text" placeholder="中文意思（選填）"
+                            class="sm:w-48 px-4 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                        <button onclick="addCustomBonus()"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                            ➕ 加入清單
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Suggested Ideas Bank -->
+                <div class="space-y-3">
+                    <h3 class="font-bold text-sm text-slate-700">💡 建議靈感庫（點擊「加入」可收錄至你的練習清單）</h3>
+                    <div id="bonus-suggestions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- My Saved Bonus List -->
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-slate-800">⭐ 我的 Bonus 溫習清單</h3>
+                        <span id="bonus-count-badge" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">0 項</span>
+                    </div>
+                    <div id="bonus-my-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-10 text-center text-xs text-slate-500 space-y-1">
+            <p>小五英文默書溫習大師 — Dictation 5 (Travel to Japan & Family)</p>
+            <p>支援離線單檔開啟、GitHub Pages 部署及瀏覽器自動語音朗讀。</p>
+        </footer>
+    </div>
+
+    <!-- =========================================================== -->
+    <!-- Application Data & Logic                                    -->
+    <!-- =========================================================== -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. Dataset (Exact content from Dictation 5 Worksheet)
+        // -----------------------------------------------------------
+        const VOCAB_ITEMS = [
+            { id: 1, phrase: "eat sushi at a fish market", zh: "在魚市場吃壽司", keywords: ["sushi"] },
+            { id: 2, phrase: "go skiing", zh: "去滑雪", keywords: ["go skiing"] },
+            { id: 3, phrase: "go on a boat trip", zh: "乘船旅行 / 出海", keywords: ["boat trip"] },
+            { id: 4, phrase: "visit a castle", zh: "參觀城堡", keywords: ["visit", "castle"] },
+            { id: 5, phrase: "go shopping", zh: "去購物", keywords: [] },
+            { id: 6, phrase: "visit a museum", zh: "參觀博物館", keywords: [] },
+            { id: 7, phrase: "watch fireworks", zh: "看煙花", keywords: ["watch fireworks"] },
+            { id: 8, phrase: "visit a hot spring", zh: "去浸溫泉 / 參觀溫泉", keywords: ["hot spring"] }
+        ];
+
+        const PASSAGE_PARAGRAPHS = [
+            {
+                id: 1,
+                title: "第 1 段 (Paragraph 1)",
+                fullText: "Have you ever been to Japan? It is my favourite travel destination.",
+                sentences: [
+                    { en: "Have you ever been to Japan?", zh: "你曾經去過日本嗎？", boxed: ["Have you ever been"] },
+                    { en: "It is my favourite travel destination.", zh: "它是我最喜歡的旅遊目的地。", boxed: ["travel"] }
+                ]
+            },
+            {
+                id: 2,
+                title: "第 2 段 (Paragraph 2)",
+                fullText: "I have been there with my family three times. We went to the amusement park and went on the rides. We also took photos with the cartoon characters there. We had so much fun.",
+                sentences: [
+                    { en: "I have been there with my family three times.", zh: "我和家人已經去過那裡三次了。", boxed: ["three times"] },
+                    { en: "We went to the amusement park and went on the rides.", zh: "我們去了遊樂園玩機動遊戲。", boxed: ["park", "went on the rides"] },
+                    { en: "We also took photos with the cartoon characters there.", zh: "我們也和那裡的卡通人物拍了照。", boxed: ["took photos"] },
+                    { en: "We had so much fun.", zh: "我們玩得非常開心。", boxed: ["so much fun"] }
+                ]
+            },
+            {
+                id: 3,
+                title: "第 3 段 (Paragraph 3)",
+                fullText: "Last winter, we went skiing all the way down Mount Fuji. It was very exciting! I was like a dog with two tails after finishing my first run. I wish I could visit Japan again soon.",
+                sentences: [
+                    { en: "Last winter, we went skiing all the way down Mount Fuji.", zh: "去年冬天，我們一路從富士山滑雪下來。", boxed: ["winter", "skiing"] },
+                    { en: "It was very exciting!", zh: "那真是非常刺激！", boxed: ["very exciting"] },
+                    { en: "I was like a dog with two tails after finishing my first run.", zh: "完成第一次滑行後，我開心極了（像有兩條尾巴的小狗）。", boxed: ["like a dog with two tails"], idiomNote: "💡 習慣用語：like a dog with two tails ＝ 非常開心、興高采烈！" },
+                    { en: "I wish I could visit Japan again soon.", zh: "我希望很快可以再去日本旅遊。", boxed: ["again"] }
+                ]
+            }
+        ];
+
+        const FILL_BLANKS_ORDER = [
+            "Have you ever been", "travel",
+            "three times", "park", "went on the rides", "took photos", "so much fun",
+            "winter", "skiing", "very exciting", "like a dog with two tails", "again"
+        ];
+
+        const RECITE_ITEMS = [
+            {
+                id: 1,
+                text: "How many times have you travelled outside Hong Kong?",
+                zh: "你曾經離開香港去旅遊多少次？",
+                fullBoxed: true,
+                highlight: []
+            },
+            {
+                id: 2,
+                text: "I have been to Australia once. I had a feast there.",
+                zh: "我曾經去過澳洲一次。我在那裡吃了一頓盛宴。",
+                fullBoxed: false,
+                highlight: ["feast"]
+            }
+        ];
+
+        const COMMON_ITEMS = [
+            { id: 1, word: "father", zh: "爸爸 / 父親", note: "" },
+            { id: 2, word: "mother", zh: "媽媽 / 母親", note: "" },
+            { id: 3, word: "grandfather", zh: "爺爺 / 外公 / 祖父", note: "" },
+            { id: 4, word: "brother", zh: "哥哥 / 弟弟 / 兄弟", note: "" },
+            { id: 5, word: "sister", zh: "姐姐 / 妹妹 / 姊妹", note: "" },
+            { id: 6, word: "son", zh: "兒子", note: "備註：相片手寫補充 daughter（女兒）" },
+            { id: 7, word: "cousin", zh: "堂／表兄弟姊妹", note: "" },
+            { id: 8, word: "parents", zh: "父母（複數）", note: "" },
+            { id: 9, word: "uncle", zh: "叔叔 / 伯伯 / 舅父", note: "" },
+            { id: 10, word: "aunt", zh: "阿姨 / 姑媽 / 伯母", note: "" },
+            { id: 11, word: "daughter", zh: "女兒", note: "相片手寫補充", isBonus: true }
+        ];
+
+        const BONUS_SUGGESTIONS = [
+            { en: "visit a church", zh: "參觀教堂", fromSheet: true },
+            { en: "visit a temple", zh: "參觀寺廟", fromSheet: true },
+            { en: "watch a show", zh: "觀看表演", fromSheet: true },
+            { en: "look at the night view", zh: "欣賞夜景", fromSheet: true },
+            { en: "try local street food", zh: "品嚐當地街頭小食", fromSheet: false },
+            { en: "buy souvenirs", zh: "買手信 / 紀念品", fromSheet: false },
+            { en: "take a cable car", zh: "乘搭纜車", fromSheet: false },
+            { en: "stay at a hotel", zh: "入住酒店", fromSheet: false },
+            { en: "visit a museum", zh: "參觀博物館（⚠️ 已於 Part A 出現，請勿重複）", fromSheet: true, isRepeated: true }
+        ];
+
+        // -----------------------------------------------------------
+        // 2. State & localStorage Helpers
+        // -----------------------------------------------------------
+        const STORAGE_KEYS = {
+            target: "dict5_target_score",
+            actual: "dict5_actual_score",
+            points: "dict5_star_points",
+            bonus: "dict5_bonus_list"
+        };
+
+        let starPoints = parseInt(localStorage.getItem(STORAGE_KEYS.points) || "0", 10);
+        let myBonusList = [];
+        try {
+            myBonusList = JSON.parse(localStorage.getItem(STORAGE_KEYS.bonus) || "[]");
+            if (!Array.isArray(myBonusList)) myBonusList = [];
+        } catch (e) {
+            myBonusList = [];
+        }
+
+        function savePoints(add = 0) {
+            if (add > 0) {
+                starPoints += add;
+                localStorage.setItem(STORAGE_KEYS.points, String(starPoints));
+                document.getElementById("star-points").textContent = starPoints;
+                if (window.confetti) {
+                    window.confetti({ particleCount: 45, spread: 60, origin: { y: 0.75 } });
+                }
+            }
+        }
+
+        function updateScoreProgress() {
+            const targetInput = document.getElementById("target-score");
+            const actualInput = document.getElementById("actual-score");
+            const target = Math.max(1, parseInt(targetInput.value || "100", 10));
+            const actual = Math.max(0, parseInt(actualInput.value || "0", 10));
+            const pct = Math.min(100, Math.round((actual / target) * 100));
+
+            localStorage.setItem(STORAGE_KEYS.target, String(targetInput.value));
+            localStorage.setItem(STORAGE_KEYS.actual, String(actualInput.value));
+
+            document.getElementById("progress-label").textContent = `${actual} / ${target} 分 (${pct}%)`;
+            document.getElementById("progress-bar").style.width = `${pct}%`;
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            const inner = document.getElementById("toast-inner");
+            inner.textContent = message;
+            if (type === "success") {
+                inner.className = "px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border bg-emerald-600 text-white border-emerald-500";
+            } else if (type === "error") {
+                inner.className = "px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border bg-rose-600 text-white border-rose-500";
+            } else {
+                inner.className = "px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border bg-slate-800 text-white border-slate-700";
+            }
+            toast.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                toast.classList.remove("opacity-0", "translate-y-4");
+            });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+                setTimeout(() => toast.classList.add("hidden"), 300);
+            }, 2400);
+        }
+
+        // -----------------------------------------------------------
+        // 3. Text-to-Speech Engine (Prioritizing Male English Voices)
+        // -----------------------------------------------------------
+        let availableVoices = [];
+
+        function populateVoices() {
+            const voiceSelect = document.getElementById("voice-select");
+            if (!('speechSynthesis' in window)) {
+                voiceSelect.innerHTML = `<option value="">瀏覽器不支援語音</option>`;
+                return;
+            }
+            const all = window.speechSynthesis.getVoices();
+            const engVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+
+            // Sort prioritizing male-sounding English voice names
+            const maleHints = ["daniel", "george", "oliver", "ryan", "david", "mark", "alex", "tom", "arthur", "male", "guy", "aaron", "james", "fred", "lee"];
+            const scoreVoice = (v) => {
+                const n = v.name.toLowerCase();
+                let s = 0;
+                if (maleHints.some(h => n.includes(h))) s += 10;
+                if (v.lang.toLowerCase().includes("en-gb")) s += 3;
+                if (v.lang.toLowerCase().includes("en-us")) s += 2;
+                return s;
+            };
+
+            availableVoices = (engVoices.length ? engVoices : all).sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+            if (availableVoices.length === 0) {
+                voiceSelect.innerHTML = `<option value="">系統預設英文語音</option>`;
+                return;
+            }
+
+            voiceSelect.innerHTML = availableVoices.map((v, idx) => {
+                const label = `${v.name.replace(/Microsoft |Google /g, "")} (${v.lang})`;
+                return `<option value="${idx}">${label}</option>`;
+            }).join("");
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("你的瀏覽器不支援語音朗讀功能", "error");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "en-GB";
+            const speed = parseFloat(document.getElementById("speed-select").value || "0.8");
+            utter.rate = speed;
+
+            const idx = parseInt(document.getElementById("voice-select").value, 10);
+            if (!isNaN(idx) && availableVoices[idx]) {
+                utter.voice = availableVoices[idx];
+                utter.lang = availableVoices[idx].lang;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function speakFullPassage() {
+            const full = PASSAGE_PARAGRAPHS.map(p => p.fullText).join(" ");
+            speakText(full);
+            showToast("正在朗讀全文 Passage...", "info");
+        }
+
+        // Utility: escape HTML
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[s]));
+        }
+
+        // Utility: wrap boxed keywords safely
+        function highlightBoxed(text, keywords = [], styleClass = "boxed-key") {
+            let result = escapeHtml(text);
+            const sorted = [...keywords].sort((a, b) => b.length - a.length);
+            sorted.forEach(kw => {
+                const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const regex = new RegExp(`(${escapedKw})`, "gi");
+                result = result.replace(regex, `<span class="${styleClass}">$1</span>`);
+            });
+            return result;
+        }
+
+        // Normalize string for comparison
+        function normalizeText(s) {
+            return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+        }
+
+        function normalizeSentence(s) {
+            return String(s || "").trim().toLowerCase().replace(/[.,!?;:'"“”‘’]/g, "").replace(/\s+/g, " ");
+        }
+
+        // -----------------------------------------------------------
+        // 4. Tab Navigation
+        // -----------------------------------------------------------
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.className = isActive
+                    ? "tab-btn active shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-blue-600 text-white shadow-blue-200"
+                    : "tab-btn shrink-0 px-4 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm bg-white text-slate-600 hover:bg-slate-50 border border-slate-200";
+            });
+        }
+
+        // -----------------------------------------------------------
+        // 5. Module 1: A(i) Vocabulary
+        // -----------------------------------------------------------
+        function setVocabMode(mode) {
+            const flashView = document.getElementById("vocab-flash-view");
+            const spellView = document.getElementById("vocab-spell-view");
+            const flashBtn = document.getElementById("vocab-mode-flash-btn");
+            const spellBtn = document.getElementById("vocab-mode-spell-btn");
+
+            if (mode === "flash") {
+                flashView.classList.remove("hidden");
+                spellView.classList.add("hidden");
+                flashBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition";
+                spellBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+            } else {
+                flashView.classList.add("hidden");
+                spellView.classList.remove("hidden");
+                spellBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition";
+                flashBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+            }
+        }
+
+        function renderVocabModule() {
+            // Flashcards
+            const flashEl = document.getElementById("vocab-flash-view");
+            flashEl.innerHTML = VOCAB_ITEMS.map(item => `
+                <div class="perspective-1000 h-44 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d">
+                        <!-- Front -->
+                        <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-4 flex flex-col justify-between shadow-sm group-hover:shadow-md transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-blue-700 bg-white px-2.5 py-0.5 rounded-full border border-blue-100">#${item.id}</span>
+                                <button onclick="event.stopPropagation(); speakText('${item.phrase.replace(/'/g, "\\'")}')"
+                                    class="w-9 h-9 rounded-full bg-white hover:bg-blue-600 hover:text-white text-blue-600 shadow-sm flex items-center justify-center transition" title="朗讀">
+                                    🔊
+                                </button>
+                            </div>
+                            <div class="text-center text-base sm:text-lg font-extrabold text-slate-800 leading-snug">
+                                ${highlightBoxed(item.phrase, item.keywords, "boxed-key")}
+                            </div>
+                            <div class="text-center text-[11px] font-semibold text-blue-500">點擊翻卡看中文 ↻</div>
+                        </div>
+                        <!-- Back -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-4 flex flex-col justify-center items-center text-center shadow-md">
+                            <span class="text-xs font-bold opacity-80 mb-1">中文意思</span>
+                            <div class="text-xl font-black mb-2">${item.zh}</div>
+                            ${item.keywords.length ? `<div class="text-xs bg-white/20 px-2.5 py-1 rounded-lg">關鍵字：${item.keywords.join(", ")}</div>` : ""}
+                            <span class="text-[11px] opacity-75 mt-3">再點一下翻回正面 ↻</span>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            // Spelling Practice
+            const spellEl = document.getElementById("vocab-spell-view");
+            spellEl.innerHTML = VOCAB_ITEMS.map(item => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center gap-3">
+                    <div class="flex items-center gap-3 md:w-1/3">
+                        <button onclick="speakText('${item.phrase.replace(/'/g, "\\'")}')"
+                            class="w-10 h-10 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm transition">
+                            🔊
+                        </button>
+                        <div>
+                            <div class="text-xs font-bold text-slate-400">第 ${item.id} 題</div>
+                            <div class="font-bold text-sm text-slate-800">${item.zh}</div>
+                            ${item.keywords.length ? `<div class="text-[11px] text-blue-600 font-semibold">提示重點字：${item.keywords.join(" / ")}</div>` : ""}
+                        </div>
+                    </div>
+                    <div class="flex-1 flex gap-2">
+                        <input id="vocab-input-${item.id}" type="text" placeholder="聽音輸入英文短語..."
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <button onclick="checkVocabSpell(${item.id})"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition shrink-0">
+                            檢查
+                        </button>
+                    </div>
+                    <div id="vocab-feedback-${item.id}" class="text-xs font-bold md:w-44"></div>
+                </div>
+            `).join("");
+        }
+
+        function checkVocabSpell(id) {
+            const item = VOCAB_ITEMS.find(i => i.id === id);
+            const input = document.getElementById(`vocab-input-${id}`);
+            const fb = document.getElementById(`vocab-feedback-${id}`);
+            if (normalizeText(input.value) === normalizeText(item.phrase)) {
+                input.className = "flex-1 px-3.5 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm focus:outline-none";
+                fb.innerHTML = `<span class="text-emerald-600">✅ 完全正確！(+5 ⭐)</span>`;
+                savePoints(5);
+                showToast(`答對了：${item.phrase}`, "success");
+            } else {
+                input.className = "flex-1 px-3.5 py-2 rounded-xl border-2 border-rose-400 bg-rose-50 text-sm focus:outline-none";
+                fb.innerHTML = `<span class="text-rose-600">❌ 答案：${item.phrase}</span>`;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 6. Module 2: A(ii) Passage
+        // -----------------------------------------------------------
+        function setPassageMode(mode) {
+            const views = {
+                read: document.getElementById("passage-read-view"),
+                fill: document.getElementById("passage-fill-view"),
+                dict: document.getElementById("passage-dict-view")
+            };
+            const btns = {
+                read: document.getElementById("passage-mode-read-btn"),
+                fill: document.getElementById("passage-mode-fill-btn"),
+                dict: document.getElementById("passage-mode-dict-btn")
+            };
+            Object.keys(views).forEach(k => {
+                views[k].classList.toggle("hidden", k !== mode);
+                btns[k].className = k === mode
+                    ? "flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-600 shadow-sm transition"
+                    : "flex-1 min-w-[100px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+            });
+        }
+
+        function renderPassageModule() {
+            // Mode A: Read & Study
+            const readEl = document.getElementById("passage-read-view");
+            readEl.innerHTML = PASSAGE_PARAGRAPHS.map(p => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="font-extrabold text-sm text-indigo-700">${p.title}</h3>
+                        <button onclick="speakText('${p.fullText.replace(/'/g, "\\'")}')"
+                            class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold px-3 py-1.5 rounded-xl transition">
+                            🔊 朗讀本段
+                        </button>
+                    </div>
+                    <div class="space-y-3">
+                        ${p.sentences.map(s => `
+                            <div class="bg-white rounded-xl p-3 border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div class="space-y-1">
+                                    <p class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                                        ${highlightBoxed(s.en, s.boxed, "boxed-key")}
+                                    </p>
+                                    <p class="text-xs text-slate-500">${s.zh}</p>
+                                    ${s.idiomNote ? `<div class="mt-1 inline-block text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">${s.idiomNote}</div>` : ""}
+                                </div>
+                                <button onclick="speakText('${s.en.replace(/'/g, "\\'")}')"
+                                    class="shrink-0 self-start text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2.5 py-1.5 rounded-lg transition">
+                                    🔊 聽句
+                                </button>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+
+            // Mode B: Fill in the Blanks
+            const fillEl = document.getElementById("passage-fill-view");
+            let blankIdx = 0;
+            const buildFillParagraph = (text, keywords) => {
+                let out = escapeHtml(text);
+                keywords.forEach(kw => {
+                    const currentIdx = blankIdx++;
+                    const widthCh = Math.max(8, kw.length + 2);
+                    const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const regex = new RegExp(`(${escapedKw})`, "i");
+                    out = out.replace(regex, `<input type="text" data-answer="${escapeHtml(kw)}" id="fill-blank-${currentIdx}" placeholder="(${currentIdx + 1})" style="width:${widthCh}ch" class="fill-input mx-1 my-0.5 px-2 py-0.5 text-center font-bold text-blue-800 bg-blue-50 border-2 border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base">`);
+                });
+                return out;
+            };
+
+            fillEl.innerHTML = `
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-xs sm:text-sm text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span>🧩 請把工作紙上 <strong>12 個方格重點詞語</strong> 填入正確位置：</span>
+                    <button onclick="resetFillBlanks()" class="text-xs bg-white border border-blue-200 text-blue-700 font-bold px-3 py-1.5 rounded-xl hover:bg-blue-100 transition shrink-0">🔄 清除重填</button>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-5 text-base sm:text-lg leading-loose text-slate-800">
+                    ${PASSAGE_PARAGRAPHS.map(p => {
+                        const kws = p.sentences.flatMap(s => s.boxed);
+                        return `<p>${buildFillParagraph(p.fullText, kws)}</p>`;
+                    }).join("")}
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="checkFillBlanks()"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition">
+                        ✅ 核對全部填空答案
+                    </button>
+                    <div id="fill-score-result" class="text-sm font-extrabold text-slate-700"></div>
+                </div>
+            `;
+
+            // Mode C: Sentence-by-sentence Audio Dictation
+            const dictEl = document.getElementById("passage-dict-view");
+            const allSentences = PASSAGE_PARAGRAPHS.flatMap(p => p.sentences);
+            dictEl.innerHTML = allSentences.map((s, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full">句子 ${idx + 1} / ${allSentences.length}</span>
+                        <button onclick="speakText('${s.en.replace(/'/g, "\\'")}')"
+                            class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">
+                            🔊 播放句子
+                        </button>
+                    </div>
+                    <input id="pdict-input-${idx}" type="text" placeholder="聽完語音後，在此輸入完整英文句子..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="checkPassageDict(${idx}, '${s.en.replace(/'/g, "\\'")}')"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">
+                            核對本句
+                        </button>
+                        <div id="pdict-fb-${idx}" class="text-xs font-bold"></div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function checkFillBlanks() {
+            const inputs = document.querySelectorAll(".fill-input");
+            let correct = 0;
+            inputs.forEach(inp => {
+                const ans = inp.dataset.answer;
+                if (normalizeText(inp.value) === normalizeText(ans)) {
+                    correct++;
+                    inp.className = inp.className.replace(/border-blue-300|border-rose-400|bg-blue-50|bg-rose-50/g, "");
+                    inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+                } else {
+                    inp.className = inp.className.replace(/border-blue-300|border-emerald-500|bg-blue-50|bg-emerald-50/g, "");
+                    inp.classList.add("border-rose-400", "bg-rose-50", "text-rose-800");
+                }
+            });
+            const res = document.getElementById("fill-score-result");
+            res.textContent = `答對 ${correct} / ${inputs.length} 題！`;
+            if (correct === inputs.length) {
+                savePoints(25);
+                showToast("太厲害了！重點填空全對！(+25 ⭐)", "success");
+            } else {
+                showToast(`已完成核對：${correct}/${inputs.length} 題正確`, "info");
+            }
+        }
+
+        function resetFillBlanks() {
+            document.querySelectorAll(".fill-input").forEach(inp => {
+                inp.value = "";
+                inp.classList.remove("border-emerald-500", "bg-emerald-50", "text-emerald-800", "border-rose-400", "bg-rose-50", "text-rose-800");
+                inp.classList.add("border-blue-300", "bg-blue-50", "text-blue-800");
+            });
+            document.getElementById("fill-score-result").textContent = "";
+        }
+
+        function checkPassageDict(idx, target) {
+            const inp = document.getElementById(`pdict-input-${idx}`);
+            const fb = document.getElementById(`pdict-fb-${idx}`);
+            if (normalizeSentence(inp.value) === normalizeSentence(target)) {
+                fb.innerHTML = `<span class="text-emerald-600">✅ 完全正確！(+10 ⭐)</span>`;
+                savePoints(10);
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">❌ 正確答案：${escapeHtml(target)}</span>`;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 7. Module 3: B. Recite Dictation (with Word Scramble)
+        // -----------------------------------------------------------
+        const scrambleState = {};
+
+        function renderReciteModule() {
+            const el = document.getElementById("recite-list");
+            el.innerHTML = RECITE_ITEMS.map(item => {
+                const words = item.text.split(" ");
+                if (!scrambleState[item.id]) {
+                    scrambleState[item.id] = {
+                        pool: [...words].sort(() => Math.random() - 0.5),
+                        picked: []
+                    };
+                }
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full self-start">背默句 ${item.id}</span>
+                            <div class="flex gap-2">
+                                <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">
+                                    🔊 朗讀
+                                </button>
+                                <button onclick="document.getElementById('recite-zh-${item.id}').classList.toggle('hidden')"
+                                    class="bg-white border border-slate-300 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-slate-100 transition">
+                                    中譯
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="${item.fullBoxed ? 'boxed-sentence' : 'bg-white border border-slate-200 rounded-xl p-3'}">
+                            <p class="text-base sm:text-lg font-bold text-slate-800">
+                                ${item.highlight.length ? highlightBoxed(item.text, item.highlight, "boxed-key-amber") : escapeHtml(item.text)}
+                            </p>
+                        </div>
+
+                        <p id="recite-zh-${item.id}" class="hidden text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                            ${item.zh}
+                        </p>
+
+                        <!-- Word Scramble Game -->
+                        <div class="bg-white border border-indigo-100 rounded-xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-700">🔀 重組句子遊戲</span>
+                                <button onclick="resetScramble(${item.id})" class="text-[11px] font-bold text-slate-500 hover:text-indigo-600">🔄 重排</button>
+                            </div>
+                            <div id="scramble-picked-${item.id}" class="min-h-[40px] flex flex-wrap gap-1.5 p-2 rounded-lg bg-indigo-50/60 border border-dashed border-indigo-200"></div>
+                            <div id="scramble-pool-${item.id}" class="flex flex-wrap gap-1.5"></div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="checkScramble(${item.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition">檢查排序</button>
+                                <span id="scramble-fb-${item.id}" class="text-xs font-bold"></span>
+                            </div>
+                        </div>
+
+                        <!-- Full Sentence Typing Test -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-600">✍️ 全句默寫測試：</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input id="recite-input-${item.id}" type="text" placeholder="請憑記憶或聽音輸入全句..."
+                                    class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <button onclick="checkReciteTyping(${item.id})"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition shrink-0">
+                                    檢查全句
+                                </button>
+                            </div>
+                            <div id="recite-fb-${item.id}" class="text-xs font-bold"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            RECITE_ITEMS.forEach(item => drawScramble(item.id));
+        }
+
+        function drawScramble(id) {
+            const st = scrambleState[id];
+            const pickedEl = document.getElementById(`scramble-picked-${id}`);
+            const poolEl = document.getElementById(`scramble-pool-${id}`);
+            pickedEl.innerHTML = st.picked.length
+                ? st.picked.map((w, i) => `<button onclick="unpickWord(${id},${i})" class="px-2.5 py-1 bg-indigo-600 text-white text-xs font-bold rounded-lg shadow-sm">${escapeHtml(w)}</button>`).join("")
+                : `<span class="text-xs text-slate-400">點擊下方字卡排列成正確句子...</span>`;
+            poolEl.innerHTML = st.pool.map((w, i) => `<button onclick="pickWord(${id},${i})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold rounded-lg transition">${escapeHtml(w)}</button>`).join("");
+        }
+
+        function pickWord(id, idx) {
+            const [w] = scrambleState[id].pool.splice(idx, 1);
+            scrambleState[id].picked.push(w);
+            drawScramble(id);
+        }
+
+        function unpickWord(id, idx) {
+            const [w] = scrambleState[id].picked.splice(idx, 1);
+            scrambleState[id].pool.push(w);
+            drawScramble(id);
+        }
+
+        function resetScramble(id) {
+            const item = RECITE_ITEMS.find(i => i.id === id);
+            scrambleState[id] = {
+                pool: [...item.text.split(" ")].sort(() => Math.random() - 0.5),
+                picked: []
+            };
+            document.getElementById(`scramble-fb-${id}`).textContent = "";
+            drawScramble(id);
+        }
+
+        function checkScramble(id) {
+            const item = RECITE_ITEMS.find(i => i.id === id);
+            const fb = document.getElementById(`scramble-fb-${id}`);
+            const guess = scrambleState[id].picked.join(" ");
+            if (guess === item.text) {
+                fb.innerHTML = `<span class="text-emerald-600">✅ 排列完全正確！(+10 ⭐)</span>`;
+                savePoints(10);
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">❌ 順序有誤，再試一次！</span>`;
+            }
+        }
+
+        function checkReciteTyping(id) {
+            const item = RECITE_ITEMS.find(i => i.id === id);
+            const inp = document.getElementById(`recite-input-${id}`);
+            const fb = document.getElementById(`recite-fb-${id}`);
+            if (normalizeSentence(inp.value) === normalizeSentence(item.text)) {
+                fb.innerHTML = `<span class="text-emerald-600">✅ 背默完全正確！(+15 ⭐)</span>`;
+                savePoints(15);
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">❌ 正確答案：${escapeHtml(item.text)}</span>`;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 8. Module 4: C. Common Vocabulary (Family)
+        // -----------------------------------------------------------
+        function setCommonMode(mode) {
+            const views = {
+                flash: document.getElementById("common-flash-view"),
+                spell: document.getElementById("common-spell-view"),
+                match: document.getElementById("common-match-view")
+            };
+            const btns = {
+                flash: document.getElementById("common-mode-flash-btn"),
+                spell: document.getElementById("common-mode-spell-btn"),
+                match: document.getElementById("common-mode-match-btn")
+            };
+            Object.keys(views).forEach(k => {
+                views[k].classList.toggle("hidden", k !== mode);
+                btns[k].className = k === mode
+                    ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-600 shadow-sm transition"
+                    : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+            });
+        }
+
+        let matchSelectedZh = null;
+        let matchDone = [];
+
+        function renderCommonModule() {
+            // Flashcards
+            const flashEl = document.getElementById("common-flash-view");
+            flashEl.innerHTML = COMMON_ITEMS.map(item => `
+                <div class="perspective-1000 h-36 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full transform-style-3d">
+                        <div class="backface-hidden absolute inset-0 ${item.isBonus ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-200'} border-2 rounded-2xl p-3 flex flex-col justify-between shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold ${item.isBonus ? 'text-amber-700 bg-amber-100' : 'text-emerald-700 bg-white'} px-2 py-0.5 rounded-full">
+                                    ${item.isBonus ? '手寫補充' : `#${item.id}`}
+                                </span>
+                                <button onclick="event.stopPropagation(); speakText('${item.word}')"
+                                    class="w-7 h-7 rounded-full bg-white text-emerald-600 hover:bg-emerald-600 hover:text-white flex items-center justify-center shadow-sm transition text-xs">
+                                    🔊
+                                </button>
+                            </div>
+                            <div class="text-center text-lg sm:text-xl font-extrabold text-slate-800">${item.word}</div>
+                            <div class="text-center text-[10px] text-slate-500">點擊翻面</div>
+                        </div>
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-emerald-600 text-white rounded-2xl p-3 flex flex-col justify-center items-center text-center shadow-md">
+                            <div class="font-extrabold text-base">${item.zh}</div>
+                            ${item.note ? `<div class="text-[10px] bg-white/20 px-2 py-0.5 rounded-md mt-1.5">${item.note}</div>` : ""}
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            // Spelling Quiz
+            const spellEl = document.getElementById("common-spell-view");
+            spellEl.innerHTML = COMMON_ITEMS.map(item => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex items-center gap-3 sm:w-56">
+                        <button onclick="speakText('${item.word}')"
+                            class="w-9 h-9 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center">🔊</button>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800">${item.zh} ${item.isBonus ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">補充</span>' : ''}</div>
+                            ${item.note ? `<div class="text-[10px] text-amber-700 font-semibold">${item.note}</div>` : ""}
+                        </div>
+                    </div>
+                    <div class="flex-1 flex gap-2">
+                        <input id="common-inp-${item.id}" type="text" placeholder="輸入英文..."
+                            class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <button onclick="checkCommonSpell(${item.id})"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">檢查</button>
+                    </div>
+                    <div id="common-fb-${item.id}" class="text-xs font-bold sm:w-36"></div>
+                </div>
+            `).join("");
+
+            renderCommonMatch();
+        }
+
+        function checkCommonSpell(id) {
+            const item = COMMON_ITEMS.find(i => i.id === id);
+            const inp = document.getElementById(`common-inp-${id}`);
+            const fb = document.getElementById(`common-fb-${id}`);
+            if (normalizeText(inp.value) === normalizeText(item.word)) {
+                fb.innerHTML = `<span class="text-emerald-600">✅ 正確！(+5 ⭐)</span>`;
+                savePoints(5);
+            } else {
+                fb.innerHTML = `<span class="text-rose-600">❌ 答案：${item.word}</span>`;
+            }
+        }
+
+        function renderCommonMatch() {
+            const matchEl = document.getElementById("common-match-view");
+            const enOrder = [...COMMON_ITEMS].sort((a, b) => a.word.localeCompare(b.word));
+            matchEl.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600">先點左邊中文，再點右邊英文配對！</span>
+                    <button onclick="resetCommonMatch()" class="text-xs bg-slate-100 hover:bg-slate-200 font-bold px-3 py-1 rounded-xl">🔄 重玩</button>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        ${COMMON_ITEMS.map(item => {
+                            const done = matchDone.includes(item.word);
+                            const sel = matchSelectedZh === item.word;
+                            return `<button ${done ? "disabled" : ""} onclick="selectMatchZh('${item.word}')"
+                                class="w-full p-2.5 rounded-xl text-left text-xs sm:text-sm font-bold border transition ${done ? 'bg-slate-100 text-slate-400 line-through border-slate-200' : sel ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50'}">
+                                ${item.zh}
+                            </button>`;
+                        }).join("")}
+                    </div>
+                    <div class="space-y-2">
+                        ${enOrder.map(item => {
+                            const done = matchDone.includes(item.word);
+                            return `<button ${done ? "disabled" : ""} onclick="selectMatchEn('${item.word}')"
+                                class="w-full p-2.5 rounded-xl text-left text-xs sm:text-sm font-bold border transition ${done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50'}">
+                                ${item.word} ${done ? '✓' : ''}
+                            </button>`;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatchZh(word) {
+            matchSelectedZh = word;
+            renderCommonMatch();
+        }
+
+        function selectMatchEn(word) {
+            if (!matchSelectedZh) {
+                showToast("請先點擊左邊的中文詞彙！", "info");
+                return;
+            }
+            if (matchSelectedZh === word) {
+                matchDone.push(word);
+                matchSelectedZh = null;
+                speakText(word);
+                savePoints(5);
+                if (matchDone.length === COMMON_ITEMS.length) {
+                    showToast("🎉 全部家庭詞彙配對完成！", "success");
+                }
+            } else {
+                showToast("配對不正確，再試一次！", "error");
+                matchSelectedZh = null;
+            }
+            renderCommonMatch();
+        }
+
+        function resetCommonMatch() {
+            matchDone = [];
+            matchSelectedZh = null;
+            renderCommonMatch();
+        }
+
+        // -----------------------------------------------------------
+        // 9. Module 5: D. Bonus Dictation
+        // -----------------------------------------------------------
+        function renderBonusModule() {
+            const sugEl = document.getElementById("bonus-suggestions");
+            sugEl.innerHTML = BONUS_SUGGESTIONS.map((s, idx) => `
+                <div class="border ${s.isRepeated ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50'} rounded-2xl p-3 flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">${escapeHtml(s.en)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(s.zh)}</div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button onclick="speakText('${s.en.replace(/'/g, "\\'")}')"
+                            class="text-xs bg-white border border-slate-200 hover:bg-slate-100 font-bold px-2.5 py-1 rounded-lg">🔊 讀</button>
+                        <button onclick="addSuggestionBonus(${idx})"
+                            class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg">➕ 加入清單</button>
+                    </div>
+                </div>
+            `).join("");
+
+            renderMyBonusList();
+        }
+
+        function saveBonusToStorage() {
+            localStorage.setItem(STORAGE_KEYS.bonus, JSON.stringify(myBonusList));
+            renderMyBonusList();
+        }
+
+        function addSuggestionBonus(idx) {
+            const s = BONUS_SUGGESTIONS[idx];
+            if (myBonusList.some(b => normalizeText(b.en) === normalizeText(s.en))) {
+                showToast("這個短語已經在你的清單中了！", "info");
+                return;
+            }
+            myBonusList.push({ en: s.en, zh: s.zh });
+            savePoints(3);
+            saveBonusToStorage();
+            showToast(`已加入：${s.en}`, "success");
+        }
+
+        function addCustomBonus() {
+            const enInp = document.getElementById("bonus-custom-en");
+            const zhInp = document.getElementById("bonus-custom-zh");
+            const en = enInp.value.trim();
+            const zh = zhInp.value.trim();
+            if (!en) {
+                showToast("請先輸入英文短語！", "error");
+                return;
+            }
+            myBonusList.push({ en, zh: zh || "自訂短語" });
+            enInp.value = "";
+            zhInp.value = "";
+            savePoints(5);
+            saveBonusToStorage();
+            showToast(`已儲存：${en}`, "success");
+        }
+
+        function removeBonus(idx) {
+            myBonusList.splice(idx, 1);
+            saveBonusToStorage();
+        }
+
+        function renderMyBonusList() {
+            document.getElementById("bonus-count-badge").textContent = `${myBonusList.length} 項`;
+            const listEl = document.getElementById("bonus-my-list");
+            if (myBonusList.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6">暫時未有已加入的 Bonus 短語，快從上方靈感庫點擊加入或自行輸入！</div>`;
+                return;
+            }
+            listEl.innerHTML = myBonusList.map((item, idx) => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-sm">
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">${escapeHtml(item.en)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(item.zh)}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')"
+                            class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-2.5 py-1.5 rounded-lg">🔊 朗讀</button>
+                        <button onclick="removeBonus(${idx})"
+                            class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-2.5 py-1.5 rounded-lg">🗑️</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // -----------------------------------------------------------
+        // 10. Initialization
+        // -----------------------------------------------------------
+        window.addEventListener("DOMContentLoaded", () => {
+            // Load persisted scores
+            document.getElementById("target-score").value = localStorage.getItem(STORAGE_KEYS.target) || "100";
+            document.getElementById("actual-score").value = localStorage.getItem(STORAGE_KEYS.actual) || "0";
+            document.getElementById("star-points").textContent = starPoints;
+            updateScoreProgress();
+
+            document.getElementById("target-score").addEventListener("input", updateScoreProgress);
+            document.getElementById("actual-score").addEventListener("input", updateScoreProgress);
+
+            // Voices
+            populateVoices();
+            if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = populateVoices;
+            }
+
+            // Render all modules
+            renderVocabModule();
+            renderPassageModule();
+            renderReciteModule();
+            renderCommonModule();
+            renderBonusModule();
+        });
+    </script>
+</body>
+</html>
